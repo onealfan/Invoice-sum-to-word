@@ -13,6 +13,8 @@ import pypdfium2 as pdfium
 from PIL import Image, ImageChops, ImageOps
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.oxml import OxmlElement
+from docx.oxml.ns import qn
 from docx.shared import Mm, Pt
 
 
@@ -89,6 +91,24 @@ def set_page_geometry(section) -> None:
     section.page_height = Mm(297)
     section.top_margin = section.bottom_margin = Mm(10)
     section.left_margin = section.right_margin = Mm(10)
+    section.footer_distance = Mm(5)
+
+
+def add_page_numbers(section) -> None:
+    paragraph = section.footer.paragraphs[0]
+    paragraph.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    paragraph.paragraph_format.space_before = Pt(0)
+    paragraph.paragraph_format.space_after = Pt(0)
+    paragraph.paragraph_format.line_spacing = Pt(10)
+
+    def append_field(name: str) -> None:
+        field = OxmlElement("w:fldSimple")
+        field.set(qn("w:instr"), name)
+        paragraph._p.append(field)
+
+    append_field("PAGE")
+    paragraph.add_run("/")
+    append_field("NUMPAGES")
 
 
 def fit_width(ratio: float, width: float, height: float) -> float:
@@ -157,6 +177,10 @@ def build_document(
     normal.font.name = "Arial"
     normal.font.size = Pt(9)
     normal.paragraph_format.space_after = Pt(0)
+    footer = document.styles["Footer"]
+    footer.font.name = "Arial"
+    footer.font.size = Pt(9)
+    add_page_numbers(section)
 
     has_content = False
     if title:
