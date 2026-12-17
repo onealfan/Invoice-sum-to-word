@@ -1,0 +1,4 @@
+interface:
+  display_name: "发票汇总到 Word"
+  short_description: "将 PDF 与图片发票整理为清晰分页的 Word 汇总文档"
+  default_prompt: "使用 $compile-expense-invoices-to-word 将这个发票文件夹整理成 Word 汇总文档。"
